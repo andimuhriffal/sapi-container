@@ -1,13 +1,23 @@
-# Build stage
-FROM eclipse-temurin:21-jdk AS builder
+# Stage 1: Build stage
+FROM maven:3.9.6-eclipse-temurin-17 AS builder
+
 WORKDIR /app
+
+# Copy project files
 COPY pom.xml .
 COPY src ./src
-RUN ./mvnw clean package -DskipTests || mvn clean package -DskipTests
 
-# Run stage
-FROM eclipse-temurin:21-jre
+# Build the Spring Boot jar (tanpa test)
+RUN mvn clean package -DskipTests
+
+# Stage 2: Runtime stage (lebih ringan)
+FROM eclipse-temurin:17-jdk
+
 WORKDIR /app
+
+# Copy hasil build dari stage pertama
 COPY --from=builder /app/target/*.jar app.jar
+
 EXPOSE 8080
+
 ENTRYPOINT ["java", "-jar", "app.jar"]

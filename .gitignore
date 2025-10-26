@@ -3,11 +3,12 @@ smart_cow_iot/node_modules/
 smart_cow_iot/build/
 
 # Java / Spring
-sapi_service/target/
+sapi-service/target/
 
 # Docker
 *.log
 *.tmp
+.env
 
 # System files
 .DS_Store
