@@ -22,7 +22,7 @@ services:
     container_name: sapi-service
     restart: always
     ports:
-      - "8080:8080"
+      - "8081:8081"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql_db:3306/${MYSQL_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
@@ -81,15 +81,12 @@ services:
     networks:
       - smartcow-net
 
-  # ======================
-  # NODE EXPORTER (Host Monitoring)
-  # ======================
   node-exporter:
     image: prom/node-exporter:latest
     container_name: node-exporter
     restart: always
     pid: "host"
-    network_mode: "host"   # biar bisa akses langsung hardware host
+    network_mode: "host"
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
@@ -101,9 +98,6 @@ services:
     expose:
       - "9100"
 
-  # ======================
-  # cADVISOR (Docker Container Monitoring)
-  # ======================
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:latest
     container_name: cadvisor
@@ -115,6 +109,20 @@ services:
       - /var/run:/var/run:ro
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      - smartcow-net
+
+  frigate:
+    container_name: frigate
+    image: ghcr.io/blakeblackshear/frigate:stable
+    restart: unless-stopped
+    shm_size: "128mb"
+    ports:
+      - "5000:5000"
+      - "8554:8554"
+      - "8555:8555"
+    volumes:
+      - "./config:/config"
     networks:
       - smartcow-net
 
